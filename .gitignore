@@ -1,0 +1,90 @@
+# ============================================================
+# GNN_LightBoard —— 仓库只放源码，不放二进制产物
+# 大文件（wheel / 模型权重 / 数据集）一律通过脚本按需下载
+# ============================================================
+
+# ---------- Python 缓存与字节码 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---------- 虚拟环境 ----------
+# 每个环境动辄数 GB，绝不能进仓库
+.venv*/
+venv/
+env/
+ENV/
+
+# ---------- 测试 / 类型检查 / 格式化缓存 ----------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# ---------- Notebook 检查点 ----------
+.ipynb_checkpoints/
+
+# ---------- ★ 大二进制：本次推送超时的元凶 ----------
+# wheel 包（dinov2_bundle/wheels 曾占 3.2 GB / 41 个文件）
+*.whl
+*.tar.gz
+*.zip
+dinov2_bundle/wheels/
+# 模型权重（单个 .pth 曾达 85 MB，多个即超 GitHub 限制）
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+dinov2_assets/*.pth
+dinov2_assets/*.zip
+# 内置模型源码压缩包（改用 scripts/prepare_dinov2_assets.py 获取）
+models/
+
+# ---------- 运行产物 ----------
+outputs/
+results/
+runs/
+logs/
+*.log
+
+# ---------- 数据库 / 数据集 ----------
+database/
+*.sqlite
+*.sqlite3
+*.db
+*.parquet
+*.h5
+*.hdf5
+
+# ---------- 密钥与本机配置 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- 操作系统 / 编辑器 ----------
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/

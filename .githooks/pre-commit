@@ -1,0 +1,64 @@
+#!/bin/sh
+# ============================================================
+# 大文件拦截钩子
+# .gitignore 只影响"未跟踪"文件，一旦误 add 就完全失效。
+# 这个钩子在每次 commit 前强制执行体积检查。
+#
+# 启用：git config core.hooksPath .githooks
+# 临时跳过：git commit --no-verify
+# ============================================================
+set -u
+
+# 单文件上限（MB）。GitHub 硬限制 100 MB，这里留出安全余量。
+LIMIT_MB=50
+LIMIT_BYTES=$((LIMIT_MB * 1024 * 1024))
+
+# 无论多大都不该进仓库的扩展名
+BLOCKED_EXT='whl|pth|pt|ckpt|safetensors|onnx|sqlite|sqlite3|h5|hdf5|parquet'
+
+offenders=""
+ext_violations=""
+
+# 只检查本次暂存的、新增或修改的文件
+while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    [ -f "$file" ] || continue
+
+    case "$file" in
+        *.$BLOCKED_EXT)
+            ext_violations="$ext_violations  $file
+"
+            ;;
+    esac
+
+    size=$(wc -c < "$file" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$LIMIT_BYTES" ]; then
+        mb=$(awk "BEGIN{printf \"%.1f\", $size/1048576}")
+        offenders="$offenders  ${mb} MB  $file
+"
+    fi
+done <<EOF
+$(git diff --cached --name-only --diff-filter=ACMR)
+EOF
+
+if [ -n "$ext_violations" ]; then
+    echo "" >&2
+    echo "✗ 提交被拒绝：以下文件类型不应进入仓库" >&2
+    printf '%s' "$ext_violations" >&2
+    echo "" >&2
+    echo "  大文件请通过 scripts/ 下的下载脚本获取，或使用 Git LFS。" >&2
+    exit 1
+fi
+
+if [ -n "$offenders" ]; then
+    echo "" >&2
+    echo "✗ 提交被拒绝：以下暂存文件超过 ${LIMIT_MB} MB" >&2
+    printf '%s' "$offenders" >&2
+    echo "" >&2
+    echo "  GitHub 单文件上限 100 MB，单次 push 上限 2 GiB，超限会被服务器拒绝。" >&2
+    echo "  处理方式：git rm --cached <文件>，然后填入 .gitignore。" >&2
+    echo "  确认无误可临时跳过：git commit --no-verify" >&2
+    exit 1
+fi
+
+exit 0

@@ -1,0 +1,5 @@
+numpy>=1.24
+opencv-python>=4.6
+Pillow>=9.0
+# Optional HEIC decoder; ImageMagick with HEIC support is the existing fallback.
+pillow-heif>=0.18

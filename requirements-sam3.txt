@@ -1,0 +1,5 @@
+# Optional neural backend. Not installed or validated in this offline environment.
+-r requirements.txt
+torch>=2.7
+torchvision>=0.22
+sam3 @ git+https://github.com/facebookresearch/sam3.git

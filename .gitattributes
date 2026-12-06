@@ -1,0 +1,35 @@
+# 默认按行尾自动识别；仓库内统一 LF，避免跨平台 diff 噪音
+* text=auto eol=lf
+
+# 源码与脚本
+*.py    text eol=lf
+*.sh    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+
+# 二进制：禁止文本转换与行尾归一化
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.pdf   binary
+*.zip   binary
+*.whl   binary
+*.pth   binary
+*.pt    binary
+*.ckpt  binary
+*.onnx  binary
+*.safetensors binary
+*.sqlite binary
+*.sqlite3 binary
+
+# 生成文件不参与 diff / 语言统计
+outputs/**  linguist-generated=true
+*.ipynb     linguist-documentation=true

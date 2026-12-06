@@ -1,0 +1,5 @@
+# Optional offline DINOv2 execution; not installed/validated in this environment.
+-r requirements-inspection.txt
+torch>=2.1
+torchvision>=0.16
+# Official DINOv2 source and dinov2_vits14_pretrain.pth must be supplied locally.
