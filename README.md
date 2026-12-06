@@ -2,6 +2,20 @@
 
 输入为 `database/Guangfu` 中的照片。程序自动定位完整组件，对四边形做透视变换，从原始分辨率图像导出单板。源照片只读。
 
+## 仓库约定：只存源码，不存二进制
+
+仓库只跟踪源码与文档，当前约 4 MB。wheel 包、模型权重、数据集和 `outputs/` 产物均不入库，通过脚本获取。
+
+- **获取 DINOv2 源码与权重**：`python3 scripts/prepare_dinov2_assets.py`（仅用标准库，无需 torch）
+- **大文件规则**：见 `.gitignore`；二进制标记见 `.gitattributes`
+- **克隆后启用大文件拦截钩子**（`core.hooksPath` 不随仓库分发，需每台机器执行一次）：
+
+```bash
+git config core.hooksPath .githooks
+```
+
+钩子会拒绝任何超过 50 MB 的暂存文件，以及 `.whl`、`.pth`、`.safetensors` 等权重的误提交。GitHub 的单文件上限是 100 MB、单次推送上限 2 GiB，超限的推送会被服务器拒绝（不是速度问题）。
+
 ## V5：神经评分尺度、可靠度与报警复核
 
 前三项优化已实现，原 12 张消融、真实扰动推理及已知白斑复查完成，85 项测试和输出审计通过。外围神经种子响应从 31,954 像素降为 0，但这不证明误报率降低；12 张旧候选 372 处转待复核、23 处转证据不足，没有静默丢弃。独立白斑案例仍有通过多证据检查的候选主体。查看 `outputs/defect_detection_v5/known_mark_comparison.jpg`、`comparison_overview.jpg` 和 `RESULTS.md`；实现见 `docs/defect_detection_v5.md`。当前是证据分级实验，尚未测量真实缺陷准确率。
