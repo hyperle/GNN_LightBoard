@@ -61,6 +61,7 @@ results/
 runs/
 logs/
 *.log
+reports 
 
 # ---------- 数据库 / 数据集 ----------
 database/
