@@ -31,7 +31,10 @@ GNN_LightBoard/
 │   │   ├── topo_slam.py             # 连续链式跟踪 + 2D 位姿图优化拓扑建图
 │   │   ├── hierarchical_gnn.py      # 两级分层晶格图注意力掩码自编码器
 │   │   ├── intrinsic_albedo.py      # 多视角单应性本征反射率/高光分解
+│   │   ├── env_benchmark.py         # 5 维户外环境干扰基准与 Low-FPR/PRO/保序指标
+│   │   ├── gated_symmetry.py        # 正常尾部抑制 (NTS) + 隔离蒸馏 Anytime 架构与保序适配
 │   │   └── pipeline.py              # 批处理 DINOv2 提取 + 分层 GNN + 本征闭环流水线
+│   ├── run_env_ablation.py          # 5 维环境干扰与 Anytime 算力消融实验 CLI 入口
 │   ├── extract_panels.py            # 单板几何定位与透视校正（源照片只读）
 │   ├── reexport_panels.py           # 统一 3:2 比例重采样导出
 │   ├── panel_grid.py                # 单帧多板检测与正射网格恢复
@@ -44,7 +47,8 @@ GNN_LightBoard/
 │   ├── run_v7_unified.py            # V7 统一评测脚本
 │   ├── prepare_dinov2_assets.py     # DINOv2 源码与权重校验/获取
 │   └── smoke_dinov2.py              # DINOv2 离线 CPU 推理自检
-├── tests/                           # 90 项单元测试
+├── tests/                           # 96 项单元测试
+├── reports/                         # 学术技术报告与配套实测图表（technical_report.md + figures/）
 ├── docs/                            # V2~V5 方法设计、离线环境与实现说明
 ├── database/Guangfu/                # 204 张原始 HEIC 照片（只读，未入库）
 ├── dinov2_assets/                   # DINOv2 本地源码与 ViT-S/14 权重（未入库）
@@ -119,7 +123,14 @@ PYTHONPATH=scripts OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 \
   .venv-dinov2/bin/python -m gnn_lightboard.pipeline --limit 15
 ```
 
-### 4. 运行全量单元测试
+### 4. 运行 5 维环境干扰与 Anytime 算力消融实验
+
+```bash
+PYTHONPATH=scripts OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 \
+  .venv-dinov2/bin/python scripts/run_env_ablation.py --limit 50
+```
+
+### 5. 运行全量单元测试
 
 ```bash
 python3 -m unittest discover -s tests -q
@@ -136,7 +147,9 @@ python3 -m unittest discover -s tests -q
 | **`HierarchicalLatticeGNN`** | 15 张无标注实拍板（1,080 电池片）无监督训练 | 已知白斑 ROI `AUROC`：Level-1 **0.9609** → 融合 Level-2 **`0.9915`**（对比度 **2.67×**） |
 | **整细胞级异常响应（Level-2）** | 整片电池片特征异常注入测试 | Level-2 组串图响应 `0.13001 → 0.36513`（**2.81× 增益**） |
 | **多视角本征分解闭环** | 强高光帧 vs 本征层 $R(x)$ 送入真实 DINOv2 + GNN | `P99` 高光误报异常分数 `0.17048 → 0.14905`（**下降 12.57%**） |
-| **全量自动化测试** | `tests/` 全套测试 | **90 项测试全部通过（OK）** |
+| **5 维环境干扰消融（50 板规模）** | `47` 无标注训练 / `3` 留出测试，`b=0.50`（`64-D` 蒸馏） | `clean` `FPR@95TPR` `0.2025 → 0.0058`（**34.9×**）；`glare` `0.1308 → 0.0061`（**21.4×**）；`shadow_hard` `pAUROC@0.05` `0.7169 → 0.8341`（**+11.72%**） |
+| **Anytime 保序一致性** | `b ∈ {0.25, 0.50}` vs 满算力 `b=1.00` | `Spearman-rho` **`0.8632 ~ 0.8706`**，`Kendall-tau` **`0.6748 ~ 0.6911`** |
+| **全量自动化测试** | `tests/` 全套测试 | **96 项测试全部通过（OK）** |
 
 ---
 
@@ -144,6 +157,7 @@ python3 -m unittest discover -s tests -q
 
 - **评测边界说明**：上述 `AUROC` 指标测自已知白斑诊断 ROI（`IMG_4936_0f51586f_panel_01`）与 Path A 真实纹理连续序列基准，不代表全量 204 张原图的人工像素真值综合召回率。`database/Guangfu/` 原始图库多为单板近距特写且包含跳拍与横竖屏切换，不直接满足全程连续视觉里程计的重叠要求。
 - **历史版本与技术细节文档**：
+  - [reports/technical_report.md](file:///home/hyperlee/ws/GNN_LightBoard/reports/technical_report.md)（最新阶段性学术技术报告，含配套实测图表）
   - [docs/dinov2_offline_setup.md](file:///home/hyperlee/ws/GNN_LightBoard/docs/dinov2_offline_setup.md)
   - [docs/defect_detection_v5.md](file:///home/hyperlee/ws/GNN_LightBoard/docs/defect_detection_v5.md)
   - [docs/defect_detection_v4.md](file:///home/hyperlee/ws/GNN_LightBoard/docs/defect_detection_v4.md)
